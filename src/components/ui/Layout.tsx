@@ -1,64 +1,24 @@
 import { Link, NavLink } from "react-router-dom";
 
+import "./Layout.css";
+
 export const Layout = ({ children }: { children: React.ReactNode }) => (
-  <div>
-    <header
-      style={{
-        background: "linear-gradient(125deg,#173d65,#23658b)",
-        color: "#fff",
-        padding: "18px 20px",
-      }}
-    >
-      <div
-        className="container"
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "12px",
-        }}
-      >
-        <Link
-          to="/"
-          style={{ color: "#fff", fontWeight: 700, fontSize: "1.2rem" }}
-        >
-          Library Management
+  <div className="parent">
+    <header className="top_header">
+      <Link to="/">
+        <h1>The Social Code</h1>
+      </Link>
+
+      <div className="tabs">
+        <Link to="/user_profile">
+          <p>PROFILE</p>
         </Link>
-        <nav style={{ display: "flex", gap: "12px" }}>
-          <NavLink
-            to="/loans"
-            style={({ isActive }) => ({
-              color: "#fff",
-              fontWeight: isActive ? 700 : 400,
-              textDecoration: isActive ? "underline" : "none",
-            })}
-          >
-            Loans
-          </NavLink>
-          <NavLink
-            to="/members"
-            style={({ isActive }) => ({
-              color: "#fff",
-              fontWeight: isActive ? 700 : 400,
-              textDecoration: isActive ? "underline" : "none",
-            })}
-          >
-            Members (TODO)
-          </NavLink>
-          <NavLink
-            to="/collection"
-            style={({ isActive }) => ({
-              color: "#fff",
-              fontWeight: isActive ? 700 : 400,
-              textDecoration: isActive ? "underline" : "none",
-            })}
-          >
-            Collection (TODO)
-          </NavLink>
-        </nav>
+        <Link to="/upload_page">
+          <p>UPLOAD</p>
+        </Link>
       </div>
     </header>
+
     <main className="container">{children}</main>
   </div>
 );

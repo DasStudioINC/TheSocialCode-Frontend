@@ -24,3 +24,11 @@ const subscriptionStyles: Record<string, CSSProperties> = {
     border: "1px solid Gold",
   },
 };
+
+export const SubscriptionBadge = ({ subscriptionType }: Props) => {
+  return (
+    <span className="badge" style={subscriptionStyles[subscriptionType]}>
+      {subscriptionType}
+    </span>
+  );
+};
