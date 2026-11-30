@@ -9,7 +9,13 @@ import { ErrorBanner } from "../../../components/ui/ErrorBanner";
 
 import { LoadingState } from "../../../components/ui/LoadingState";
 
-const URL = "http://localhost:8080/api/v1/users";
+import "../UserProfilePage.css";
+import UserSmallBanner from "../../../components/ui/UserSmallBanner";
+import TextBlock from "../../../components/ui/TextBlock";
+import UserInfoBanner from "../../../components/ui/UserInfoBanner";
+import TSCButton from "../../../components/ui/TSCButton";
+
+const URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/v1/users`;
 
 type UserProps = {
   userHandle: string;
@@ -48,11 +54,26 @@ function LoadUserProfilePage({ userHandle }: UserProps) {
     <div className="grid">
       {userData && (
         <div>
-          <ImageViewer
-            url={`${URL}/profile/get/handle/${userData?.userHandle}`}
-            shape="circle"
-            size={40}
-          />
+          <div className="top">
+            <UserSmallBanner
+              url={`${URL}/profile/get/handle/${userData?.userHandle}`}
+              handle={userData?.userHandle}
+              username={userData?.userName}
+            />
+
+            <div>
+              <UserInfoBanner
+                message="Follower Count"
+                value={userData?.followerCount}
+              />
+
+              <UserInfoBanner
+                message="Post Count"
+                value={userData?.postCount}
+                bgc="#034d8e"
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>
