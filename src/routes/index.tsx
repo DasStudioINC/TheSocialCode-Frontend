@@ -7,7 +7,7 @@ export const AppRoutes = () => (
     <Route path="/" element={<Navigate to="/user_profile" replace />} />
     <Route
       path="/user_profile"
-      element={<UserProfilePage userHandle="yurpha" />}
+      element={<UserProfilePage userHandle="alexdev" />}
     />
     <Route path="*" element={<p>Page not found</p>} />
   </Routes>

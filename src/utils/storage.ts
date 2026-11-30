@@ -1,18 +1,18 @@
-import type { UserRequestModel } from "../modules/users/types";
+import type { UserRequestModel, UserResponseModel } from "../modules/users/types";
 
 const STORAGE_KEY = "loggedInUser";
 
-export function saveUser(user: UserRequestModel): void {
+export function saveUser(user: UserResponseModel): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
 }
 
-export function getUser(): UserRequestModel | null {
+export function getUser(): UserResponseModel | null {
   const savedUser = localStorage.getItem(STORAGE_KEY);
 
   if (!savedUser) return null;
 
   try {
-    return JSON.parse(savedUser) as UserRequestModel;
+    return JSON.parse(savedUser) as UserResponseModel;
   } catch {
     localStorage.removeItem(STORAGE_KEY);
     return null;

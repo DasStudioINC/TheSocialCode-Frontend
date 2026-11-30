@@ -1,9 +1,9 @@
-import type { SubscriptionType, UserRequestModel } from "../../users/types";
+import type { SubscriptionType, UserRequestModel, UserResponseModel } from "../../users/types";
 import { useState } from "react";
 import { getUser, saveUser } from "../../../utils/storage";
 import { getData } from "../../../services/api";
 interface LoginPageProps {
-  onLogin: (user: UserRequestModel) => void;
+  onLogin: (user: UserResponseModel) => void;
 }
 
 const URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/v1/users`;
@@ -22,26 +22,33 @@ function LoginPage({ onLogin }: LoginPageProps) {
 
   const DEFAULT_PASSWORD = "test123";
 
-  function login() {
-    if (!handle) {
-      alert("Please enter your user handle.");
-      return;
+ async function login() {
+    if (!handle.trim()) {
+        alert("Please enter your user handle.");
+        return;
     }
 
-    const savedUser = getUser();
+    try {
+        const savedUser = await getData<UserResponseModel>(
+            `${URL}/handle/${handle}`,
+        );
 
-    if (!savedUser) {
-      alert("No saved user found. Please sign up first.");
-      return;
+        if (!savedUser) {
+            alert("No saved user found. Please sign up first.");
+            return;
+        }
+
+        if (savedUser.userHandle !== handle) {
+            alert("Incorrect user handle.");
+            return;
+        }
+
+        onLogin(savedUser);
+        saveUser(savedUser);
+    } catch (error) {
+        alert("Failed to retrieve user.");
     }
-
-    if (savedUser.userHandle !== handle) {
-      alert("Incorrect user handle.");
-      return;
-    }
-
-    onLogin(savedUser);
-  }
+}
 
   function signup() {
     if (
@@ -67,7 +74,7 @@ function LoginPage({ onLogin }: LoginPageProps) {
       subscriptionType: subscriptiontype,
     };
 
-    const us = getData(`${URL}/handle/${handle}`);
+    const us = 
     saveUser(us);
     onLogin(us);
   }

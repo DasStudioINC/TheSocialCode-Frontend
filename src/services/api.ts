@@ -44,6 +44,11 @@ export const postData = async (
         : undefined,
   });
 
+  if (!response.ok) {
+    const errorMessage = await response.text();
+    throw new Error(errorMessage || `HTTP ${response.status} - ${response.statusText}`);
+  }
+
   return response;
 };
 

@@ -4,10 +4,10 @@ import { getUser } from "../../utils/storage";
 import LoginPage from "../../modules/login/pages/LoginPage";
 
 import "./Layout.css";
-import type { UserRequestModel } from "../../modules/users/types";
+import type { UserRequestModel, UserResponseModel } from "../../modules/users/types";
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<UserRequestModel | null>(() => getUser());
+  const [user, setUser] = useState<UserResponseModel | null>(() => getUser());
 
   if (!user) {
     return <LoginPage onLogin={(loggedInUser) => setUser(loggedInUser)} />;

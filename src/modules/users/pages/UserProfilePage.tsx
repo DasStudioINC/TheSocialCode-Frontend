@@ -14,6 +14,10 @@ import UserSmallBanner from "../../../components/ui/UserSmallBanner";
 import TextBlock from "../../../components/ui/TextBlock";
 import UserInfoBanner from "../../../components/ui/UserInfoBanner";
 import TSCButton from "../../../components/ui/TSCButton";
+import { getUser } from "../../../utils/storage";
+import Seperator from "../../../components/ui/Seperator";
+
+import PostListViewBox from "../../../components/ui/PostListContainer";
 
 const URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/v1/users`;
 
@@ -46,6 +50,7 @@ function LoadUserProfilePage({ userHandle }: UserProps) {
     }
   }
 
+  
   useEffect(() => {
     fetchUser(userHandle);
   }, []);
@@ -73,7 +78,17 @@ function LoadUserProfilePage({ userHandle }: UserProps) {
                 bgc="#034d8e"
               />
             </div>
+
+            <TSCButton t="follow" message={`follow ${userData?.userHandle}`} iuserhandle={getUser()?.userHandle} puserhandle={userData.userHandle}/>
+            <TSCButton t="Back" message="BACK"/>
           </div>
+
+          <div className="desc">
+            <h4 >{userData?.description}</h4>
+          </div>
+          <Seperator color= "#222" />
+
+          <PostListViewBox userHandle={userData?.userHandle}/>
         </div>
       )}
     </div>
