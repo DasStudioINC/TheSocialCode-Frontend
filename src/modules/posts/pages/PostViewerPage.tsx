@@ -9,6 +9,7 @@ import { useLocation } from "react-router-dom";
 import Seperator from "../../../components/ui/Seperator";
 import MediaHookUp from "../../../components/ui/file/MediaHookUp";
 
+import "./PostViewerPage.css";
 function PostViewerPage() {
   const location = useLocation();
   const postData = location.state?.postData as PostResponseModel;
@@ -19,11 +20,11 @@ function PostViewerPage() {
   return (
     <div>
       {postData && (
-        <div>
+        <div className="center">
           <h1>{postData.postName}</h1>
           <Seperator />
           <MediaHookUp url={fileUrl} />
-          <p>{postData.description}</p>
+          <p className="desc-panel">{postData.description}</p>
         </div>
       )}
     </div>

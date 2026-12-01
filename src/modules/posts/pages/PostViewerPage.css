@@ -1,0 +1,19 @@
+.desc-panel {
+  padding: 10px;
+  background: #0f0e0e;
+  margin: 10px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease;
+  border-radius: 5px;
+}
+
+.desc-panel:hover {
+  background: #1c1b1b;
+  transform: scale(1.01);
+}
+
+.center {
+  justify-content: center;
+}
