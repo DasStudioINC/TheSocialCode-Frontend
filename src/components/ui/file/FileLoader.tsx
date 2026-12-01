@@ -3,14 +3,14 @@ import { getFile } from "../../../services/api";
 
 type FileLoaderProp = {
   url: string;
-  children: (fileUrl: string) => React.ReactNode;
+  children: (fileUrl: string, contentType: string) => React.ReactNode;
   fallback?: React.ReactNode;
 };
 
 function FileLoader({ url, children, fallback }: FileLoaderProp) {
   const [fileUrl, setFileUrl] = useState<string | null>(null);
+  const [contentType, setContentType] = useState<string>("");
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -21,6 +21,7 @@ function FileLoader({ url, children, fallback }: FileLoaderProp) {
       setLoading(true);
       setError(null);
       setFileUrl(null);
+      setContentType("");
 
       try {
         const blob = await getFile(url);
@@ -28,7 +29,9 @@ function FileLoader({ url, children, fallback }: FileLoaderProp) {
         if (cancelled) return;
 
         objectUrl = URL.createObjectURL(blob);
+
         setFileUrl(objectUrl);
+        setContentType(blob.type);
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Failed to load file");
@@ -59,7 +62,7 @@ function FileLoader({ url, children, fallback }: FileLoaderProp) {
     return <p>{error ?? "File unavailable"}</p>;
   }
 
-  return <>{children(fileUrl)}</>;
+  return <>{children(fileUrl, contentType)}</>;
 }
 
 export default FileLoader;

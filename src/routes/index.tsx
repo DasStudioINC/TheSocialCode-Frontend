@@ -1,14 +1,17 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import UserProfilePage from "../modules/users/pages/UserProfilePage";
+import { getUser } from "../utils/storage";
+import { useState } from "react";
+import PostViewerPage from "../modules/posts/pages/PostViewerPage";
+import HomePage from "../modules/home/pages/HomePage";
 
 export const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<Navigate to="/user_profile" replace />} />
-    <Route
-      path="/user_profile"
-      element={<UserProfilePage userHandle="alexdev" />}
-    />
+    <Route path="/home" element={<HomePage />} />
+    <Route path="/user_profile/:userHandle" element={<UserProfilePage />} />
+    <Route path="/post" element={<PostViewerPage />} />
     <Route path="*" element={<p>Page not found</p>} />
   </Routes>
 );

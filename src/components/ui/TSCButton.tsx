@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { getData, postData } from "../../services/api";
 
 type TSCButton = {
-  t?: "like" | "follow" | "comment" | "Post" | "Back";
+  t?: "like" | "follow" | "comment" | "Post" | "Back" | "View";
 
   message?: string;
   iuserhandle?: string;
@@ -22,18 +22,19 @@ function TSCButton({
   searchTitle,
   error,
 }: TSCButton) {
-
   const nav = useNavigate();
   async function press() {
     try {
       if (t === "follow") {
-         const data = await postData(`${URL}/follow?iuh=${iuserhandle}&puh=${puserhandle}`);
-         window.location.reload();
-         console.log("e");
+        const data = await postData(
+          `${URL}/follow?iuh=${iuserhandle}&puh=${puserhandle}`,
+        );
+        window.location.reload();
+        console.log("e");
       }
-      
-      if(t === "Back"){
-          nav("/home");
+
+      if (t === "Back") {
+        nav("/home");
       }
     } catch (err) {
       const msg =
@@ -44,16 +45,25 @@ function TSCButton({
     }
   }
 
-  return <button style={{ display: "flex",
+  return (
+    <button
+      style={{
+        display: "flex",
         alignItems: "center",
         gap: "12px",
         margin: "10px",
         background: `${t !== "Back" ? "#00db37" : "#db2100"}`,
         padding: "12px",
-        border: '2px solid #ffffff',
+        border: "2px solid #ffffff",
         borderRadius: "13px",
-        height: "20px", color: "White"}}
-  onClick={press}>{message}</button>;
+        height: "20px",
+        color: "White",
+      }}
+      onClick={press}
+    >
+      {message}
+    </button>
+  );
 }
 
 export default TSCButton;
