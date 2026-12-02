@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import type { UserResponseModel } from "../types";
 
@@ -16,12 +17,16 @@ import "../UserProfilePage.css";
 import { useNavigate, useParams } from "react-router-dom";
 
 const URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/v1/users`;
+const INTERACTION_URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/v1/interactions`;
 
 function UserProfilePage() {
   const { userHandle } = useParams();
   const nav = useNavigate();
 
+  const currentUserHandle = getUser()?.userHandle ?? "";
+
   const [userData, setUserData] = useState<UserResponseModel | null>(null);
+  const [isFollowing, setIsFollowing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -31,6 +36,7 @@ function UserProfilePage() {
     async function fetchUser() {
       if (!userHandle?.trim()) {
         setUserData(null);
+        setIsFollowing(false);
         setError("No user handle provided.");
         return;
       }
@@ -38,19 +44,35 @@ function UserProfilePage() {
       setLoading(true);
       setError(null);
       setUserData(null);
+      setIsFollowing(false);
 
       try {
-        const data = await getData<UserResponseModel>(
-          `${URL}/handle/${encodeURIComponent(userHandle)}`,
-        );
+        const query = new URLSearchParams({
+          iuh: currentUserHandle,
+          puh: userHandle,
+        });
+
+        const [data, following] = await Promise.all([
+          getData<UserResponseModel>(
+            `${URL}/handle/${encodeURIComponent(userHandle)}`
+          ),
+          currentUserHandle && currentUserHandle !== userHandle
+            ? getData<boolean>(
+                `${INTERACTION_URL}/isFollowing?${query.toString()}`
+              )
+            : Promise.resolve(false),
+        ]);
 
         if (!cancelled) {
           setUserData(data);
+          setIsFollowing(following);
         }
       } catch (err) {
         if (!cancelled) {
           setUserData(null);
-          setError(err instanceof Error ? err.message : "Failed to load User");
+          setError(
+            err instanceof Error ? err.message : "Failed to load User"
+          );
         }
       } finally {
         if (!cancelled) {
@@ -64,7 +86,23 @@ function UserProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [userHandle]);
+  }, [userHandle, currentUserHandle]);
+
+  function handleFollowSuccess(following: boolean) {
+    setIsFollowing(following);
+
+    setUserData((previous) => {
+      if (!previous) return previous;
+
+      return {
+        ...previous,
+        followerCount: Math.max(
+          0,
+          previous.followerCount + (following ? 1 : -1)
+        ),
+      };
+    });
+  }
 
   if (loading) {
     return <LoadingState />;
@@ -101,14 +139,22 @@ function UserProfilePage() {
             />
           </div>
 
-          <TSCButton
-            t="follow"
-            message={`follow ${userData.userHandle}`}
-            iuserhandle={getUser()?.userHandle}
-            puserhandle={userData.userHandle}
-          />
+          {currentUserHandle &&
+            currentUserHandle !== userData.userHandle && (
+              <TSCButton
+                t="follow"
+                iuserhandle={currentUserHandle}
+                puserhandle={userData.userHandle}
+                isFollowing={isFollowing}
+                onSuccess={handleFollowSuccess}
+              />
+            )}
 
-          <TSCButton t="Back" message="BACK" onClick={() => nav(-1)} />
+          <TSCButton
+            t="Back"
+            message="BACK"
+            onClick={() => nav(-1)}
+          />
         </div>
 
         <div className="desc">

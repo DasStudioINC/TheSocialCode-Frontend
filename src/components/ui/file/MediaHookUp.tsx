@@ -1,4 +1,3 @@
-import type { PostResponseModel } from "../../../modules/posts/types";
 
 import FileLoader from "./FileLoader";
 import ImageViewer from "./ImageViewer";

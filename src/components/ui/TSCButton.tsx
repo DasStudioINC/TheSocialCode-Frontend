@@ -1,15 +1,18 @@
+
 import { useNavigate } from "react-router-dom";
-import { getData, postData } from "../../services/api";
+import { postData } from "../../services/api";
+import { useState } from "react";
 
 type TSCButton = {
   t?: "like" | "follow" | "comment" | "Post" | "Back" | "View";
-
   message?: string;
   iuserhandle?: string;
   puserhandle?: string;
   searchTitle?: string;
-
+  isFollowing?: boolean;
   error?: (errorMessage: string) => void;
+  onSuccess?: (isFollowing: boolean) => void;
+  onClick?: () => void;
 };
 
 const URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/v1/interactions`;
@@ -19,29 +22,44 @@ function TSCButton({
   message,
   iuserhandle,
   puserhandle,
-  searchTitle,
+  isFollowing = false,
   error,
+  onSuccess,
+  onClick,
 }: TSCButton) {
   const nav = useNavigate();
+  const [loading, setLoading] = useState(false);
+
   async function press() {
+    if (loading) return;
+
     try {
       if (t === "follow") {
-        const data = await postData(
-          `${URL}/follow?iuh=${iuserhandle}&puh=${puserhandle}`,
+        setLoading(true);
+
+        await postData(
+          `${URL}/follow?iuh=${encodeURIComponent(iuserhandle ?? "")}&puh=${encodeURIComponent(puserhandle ?? "")}`
         );
-        window.location.reload();
-        console.log("e");
+
+        onSuccess?.(!isFollowing);
       }
 
       if (t === "Back") {
-        nav("/home");
+        if (onClick) {
+          onClick();
+        } else {
+          nav("/home");
+        }
       }
     } catch (err) {
       const msg =
         err instanceof Error
           ? err.message
-          : `Error happend while attempting to do ${t}`;
+          : `Error happened while attempting to do ${t}`;
+
       error?.(msg);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -52,7 +70,10 @@ function TSCButton({
         alignItems: "center",
         gap: "12px",
         margin: "10px",
-        background: `${t !== "Back" ? "#00db37" : "#db2100"}`,
+        background:
+          t === "Back" || (t === "follow" && isFollowing)
+            ? "#db2100"
+            : "#00db37",
         padding: "12px",
         border: "2px solid #ffffff",
         borderRadius: "13px",
@@ -60,8 +81,15 @@ function TSCButton({
         color: "White",
       }}
       onClick={press}
+      disabled={loading}
     >
-      {message}
+      {loading
+        ? "Loading..."
+        : t === "follow"
+          ? isFollowing
+            ? "Unfollow"
+            : "Follow"
+          : message}
     </button>
   );
 }

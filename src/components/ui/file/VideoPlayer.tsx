@@ -1,13 +1,24 @@
-import FileLoader from "./FileLoader";
 
 type VideoPlayerProps = {
   url: string;
-  className?: String;
+  className?: string;
 };
 
 function VideoPlayer({ url, className }: VideoPlayerProps) {
   return (
-    <FileLoader url={url}>{(fileUrl) => <video src={fileUrl} />}</FileLoader>
+    <video
+      src={url}
+      className={className}
+      controls
+      playsInline
+      preload="metadata"
+      style={{
+        maxWidth: "100%",
+        maxHeight: "600px",
+      }}
+    >
+      Your browser does not support video playback.
+    </video>
   );
 }
 
