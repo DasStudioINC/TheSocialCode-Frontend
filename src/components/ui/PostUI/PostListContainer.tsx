@@ -1,13 +1,13 @@
-
 import { useState, useEffect } from "react";
 import type { PostResponseModel } from "../../../modules/posts/types";
-import { getData } from "../../../services/api";
+import { getData, postData } from "../../../services/api";
 import PostPannel from "./PostPannel";
 import "./PostList.css";
 import { useNavigate } from "react-router-dom";
 
 type Props = { userHandle?: string };
 const URL = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/v1/posts`;
+const URLI = `${import.meta.env.VITE_API_URL || "http://localhost:8080"}/api/v1/interactions`;
 
 function PostListViewBox({ userHandle = "" }: Props) {
   const [posts, setPostsData] = useState<PostResponseModel[]>([]);
@@ -36,7 +36,9 @@ function PostListViewBox({ userHandle = "" }: Props) {
         if (userHandle.trim()) query.append("userhandle", userHandle);
         if (searchTerm) query.append("postname", searchTerm);
         query.append("index", index.toString());
-        const data = await getData<PostResponseModel[]>(`${URL}/filter?${query.toString()}`);
+        const data = await getData<PostResponseModel[]>(
+          `${URL}/filter?${query.toString()}`,
+        );
         if (cancelled) return;
         if (data.length === 0 && index > 1) {
           setIndex((prev) => Math.max(1, prev - 1));
@@ -52,8 +54,14 @@ function PostListViewBox({ userHandle = "" }: Props) {
       }
     }
     fetchPosts();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [userHandle, index, searchTerm]);
+
+  async function IncreaseView(searchTitle: string) {
+    postData(`${URLI}/view?searchTitle=${searchTitle}`);
+  }
 
   return (
     <section className="post-list">
@@ -69,16 +77,44 @@ function PostListViewBox({ userHandle = "" }: Props) {
           />
         </div>
         <div className="post-pagination">
-          <button type="button" className="secondary-button" onClick={() => setIndex((prev) => Math.max(1, prev - 1))} disabled={index === 1 || loading}>Previous</button>
-          <span>Page <strong>{index}</strong></span>
-          <button type="button" className="secondary-button" onClick={() => setIndex((prev) => prev + 1)} disabled={loading || posts.length === 0}>Next</button>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setIndex((prev) => Math.max(1, prev - 1))}
+            disabled={index === 1 || loading}
+          >
+            Previous
+          </button>
+          <span>
+            Page <strong>{index}</strong>
+          </span>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setIndex((prev) => prev + 1)}
+            disabled={loading || posts.length === 0}
+          >
+            Next
+          </button>
         </div>
       </div>
       {loading && <p className="list-status">Loading posts…</p>}
       {error && <p className="list-error">{error}</p>}
-      {!loading && !error && posts.length === 0 && <div className="empty-posts"><strong>No posts found</strong><span>Try another search or check back later.</span></div>}
+      {!loading && !error && posts.length === 0 && (
+        <div className="empty-posts">
+          <strong>No posts found</strong>
+          <span>Try another search or check back later.</span>
+        </div>
+      )}
       {posts.map((post) => (
-        <PostPannel key={post.searchTitle} postData={post} onClick={() => nav("/post", { state: { postData: post } })} />
+        <PostPannel
+          key={post.searchTitle}
+          postData={post}
+          onClick={() => {
+            IncreaseView(post.searchTitle);
+            nav("/post", { state: { postData: post } });
+          }}
+        />
       ))}
     </section>
   );

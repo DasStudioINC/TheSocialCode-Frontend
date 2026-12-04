@@ -6,6 +6,7 @@ type ImageViewerProps = {
   className?: string;
   shape?: "circle" | "square";
   size?: number;
+  displayMode?: "thumbnail" | "media";
 };
 
 function ImageViewer({
@@ -14,29 +15,49 @@ function ImageViewer({
   className,
   shape = "square",
   size = 150,
+  displayMode = "thumbnail",
 }: ImageViewerProps) {
   return (
     <FileLoader url={url}>
       {(fileUrl) => (
         <div
-          style={{
-            width: size,
-            height: size,
-            overflow: "hidden",
-            borderRadius: shape === "circle" ? "50%" : "0",
-            flexShrink: 0,
-          }}
+          className={
+            displayMode === "media"
+              ? "image-viewer-media"
+              : "image-viewer-thumbnail"
+          }
+          style={
+            displayMode === "media"
+              ? undefined
+              : {
+                  width: size,
+                  height: size,
+                  overflow: "hidden",
+                  borderRadius: shape === "circle" ? "50%" : "0",
+                  flexShrink: 0,
+                }
+          }
         >
           <img
             src={fileUrl}
             alt={alt}
             className={className}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              display: "block",
-            }}
+            style={
+              displayMode === "media"
+                ? {
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                    objectPosition: "center",
+                    display: "block",
+                  }
+                : {
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    display: "block",
+                  }
+            }
           />
         </div>
       )}

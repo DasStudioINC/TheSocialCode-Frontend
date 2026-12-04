@@ -5,4 +5,5 @@ export interface InteractionResponseModel {
   content: string;
   interactedUserhandle: string;
   posterUserhandle: string;
+  cmid: number;
 }

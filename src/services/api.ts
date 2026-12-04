@@ -46,7 +46,9 @@ export const postData = async (
 
   if (!response.ok) {
     const errorMessage = await response.text();
-    throw new Error(errorMessage || `HTTP ${response.status} - ${response.statusText}`);
+    throw new Error(
+      errorMessage || `HTTP ${response.status} - ${response.statusText}`,
+    );
   }
 
   return response;
@@ -77,19 +79,21 @@ export const deleteData = async (
   id: string,
 ): Promise<Response> => {
   try {
-    const url = `${apiUrl}/${id}`;
+    const separator = id.startsWith("?") ? "" : "/";
+    const url = `${apiUrl}${separator}${id}`;
+
     console.log("DELETE:", url);
 
     const response = await fetch(url, {
       method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
     });
 
     if (!response.ok) {
+      const errorMessage = await response.text();
+
       throw new Error(
-        `Failed to delete data: ${response.status} ${response.statusText}`,
+        errorMessage ||
+          `Failed to delete data: ${response.status} ${response.statusText}`,
       );
     }
 
